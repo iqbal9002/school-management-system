@@ -1,0 +1,16 @@
+"use client";
+import { useEffect, useState } from "react";
+export default function Online() {
+  const [list, setList] = useState<any[]>([]); const [title, setTitle] = useState(""); const [cls, setCls] = useState(""); const [link, setLink] = useState(""); const [time, setTime] = useState("");
+  const load = async () => { const r = await fetch("/api/online-classes"); if (r.ok) setList(await r.json()); };
+  useEffect(() => { load(); }, []);
+  const save = async () => { if (!title) return alert("Enter class title!"); await fetch("/api/online-classes", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title, class: cls, link, time }) }); setTitle(""); setLink(""); await load(); alert("Class Added!"); };
+  return (
+    <div style={{ padding: 20, maxWidth: 950, margin: "0 auto", fontFamily: "sans-serif", background: "#f8f9ff", minHeight: "100vh" }}>
+      <div style={{ background: "linear-gradient(135deg, #fa709a, #fee140)", color: "white", padding: "25px 20px", borderRadius: 20, textAlign: "center" }}><div style={{ fontSize: 45 }}>💻</div><h1 style={{ margin: "5px 0" }}>Online Classes</h1><p style={{ margin: 0 }}>Live Classes: {list.length}</p></div>
+      <div style={{ background: "white", padding: 20, borderRadius: 18, marginTop: 15 }}><h3 style={{ marginTop: 0 }}>➕ Add Live Class</h3><input placeholder="📚 Class Title - e.g. Maths Chapter 5" value={title} onChange={e => setTitle(e.target.value)} style={{ width: "100%", padding: 13, borderRadius: 10, border: "1px solid #e0e0e0", marginBottom: 10 }} /><div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 10 }}><input placeholder="🏫 Class" value={cls} onChange={e => setCls(e.target.value)} style={{ padding: 13, borderRadius: 10, border: "1px solid #e0e0e0" }} /><input placeholder="⏰ Time - e.g. 10 AM" value={time} onChange={e => setTime(e.target.value)} style={{ padding: 13, borderRadius: 10, border: "1px solid #e0e0e0" }} /><input placeholder="🔗 Zoom / Meet Link" value={link} onChange={e => setLink(e.target.value)} style={{ padding: 13, borderRadius: 10, border: "1px solid #e0e0e0" }} /></div><button onClick={save} style={{ background: "linear-gradient(135deg, #fa709a, #fee140)", color: "white", padding: 14, border: "none", borderRadius: 12, fontWeight: "bold", width: "100%", marginTop: 12, cursor: "pointer" }}>✨ Add Class</button></div>
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginTop: 15 }}>{list.map((x: any) => (<div key={x.id} style={{ background: "white", padding: 18, borderRadius: 15, boxShadow: "0 5px 15px rgba(0,0,0,0.06)" }}><div style={{ fontSize: 30 }}>🎥</div><b style={{ fontSize: 16 }}>{x.title}</b><div style={{ color: "#888", fontSize: 13 }}>Class {x.class} • {x.time}</div><a href={x.link} target="_blank" style={{ background: "#fa709a", color: "white", padding: "8px 16px", borderRadius: 20, textDecoration: "none", display: "inline-block", marginTop: 10, fontSize: 13, fontWeight: "bold" }}>Join Live Class →</a></div>))}</div>{list.length === 0 && <p style={{ textAlign: "center", color: "#999", background: "white", padding: 20, borderRadius: 15, marginTop: 15 }}>No live classes yet.</p>}
+      <a href="/home" style={{ display: "block", textAlign: "center", marginTop: 20, fontWeight: "bold" }}>← Back to Home</a>
+    </div>
+  );
+}

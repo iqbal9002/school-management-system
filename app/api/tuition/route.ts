@@ -1,0 +1,6 @@
+import { neon } from '@neondatabase/serverless';
+const sql = neon(process.env.DATABASE_URL!);
+export async function GET() { try { const r = await sql`SELECT * FROM canteen ORDER BY id DESC`; return Response.json(r); } catch { return Response.json([]); } }
+export async function POST(req: Request) { try { const b = await req.json(); await sql`INSERT INTO canteen (item, price, category, stock, status) VALUES (${b.item}, ${b.price}, ${b.category}, ${b.stock}, ${b.status})`; return Response.json({ ok: true }); } catch (e: any) { return Response.json({ ok: false, error: e.message }); } }
+export async function PUT(req: Request) { try { const b = await req.json(); await sql`UPDATE canteen SET item=${b.item}, price=${b.price}, category=${b.category}, stock=${b.stock}, status=${b.status} WHERE id=${b.id}`; return Response.json({ ok: true }); } catch (e: any) { return Response.json({ ok: false, error: e.message }); } }
+export async function DELETE(req: Request) { const id = new URL(req.url).searchParams.get("id"); await sql`DELETE FROM canteen WHERE id=${id}`; return Response.json({ ok: true }); }

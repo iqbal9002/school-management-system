@@ -1,0 +1,17 @@
+"use client";
+import { useEffect, useState } from "react";
+export default function Diary() {
+  const [list, setList] = useState<any[]>([]); const [cls, setCls] = useState(""); const [subject, setSubject] = useState(""); const [task, setTask] = useState(""); const [date, setDate] = useState("");
+  const load = async () => { const r = await fetch("/api/diary"); if (r.ok) setList(await r.json()); };
+  useEffect(() => { setDate(new Date().toISOString().split("T")[0]); load(); }, []);
+  const save = async () => { if (!task) return alert("Enter homework!"); await fetch("/api/diary", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ class: cls, subject, task, date }) }); setTask(""); await load(); alert("Diary Saved!"); };
+  const del = async (id: number) => { if (!confirm("Delete?")) return; await fetch(`/api/diary?id=${id}`, { method: "DELETE" }); load(); };
+  return (
+    <div style={{ padding: 20, maxWidth: 950, margin: "0 auto", fontFamily: "sans-serif", background: "#f8f9ff", minHeight: "100vh" }}>
+      <div style={{ background: "linear-gradient(135deg, #4facfe, #00f2fe)", color: "white", padding: "25px 20px", borderRadius: 20, textAlign: "center" }}><div style={{ fontSize: 45 }}>📖</div><h1 style={{ margin: "5px 0" }}>Homework Diary</h1><p style={{ margin: 0 }}>Total Homework: {list.length}</p></div>
+      <div style={{ background: "white", padding: 20, borderRadius: 18, marginTop: 15 }}><h3 style={{ marginTop: 0 }}>➕ Add Homework</h3><div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 10 }}><input placeholder="🏫 Class - e.g. 10th" value={cls} onChange={e => setCls(e.target.value)} style={{ padding: 13, borderRadius: 10, border: "1px solid #e0e0e0" }} /><input placeholder="📚 Subject" value={subject} onChange={e => setSubject(e.target.value)} style={{ padding: 13, borderRadius: 10, border: "1px solid #e0e0e0" }} /></div><textarea placeholder="✍️ Homework details..." value={task} onChange={e => setTask(e.target.value)} style={{ width: "100%", padding: 13, borderRadius: 10, border: "1px solid #e0e0e0", minHeight: 80 }} /><input type="date" value={date} onChange={e => setDate(e.target.value)} style={{ width: "100%", padding: 13, borderRadius: 10, border: "1px solid #e0e0e0", marginTop: 10 }} /><button onClick={save} style={{ background: "linear-gradient(135deg, #4facfe, #00f2fe)", color: "white", padding: 14, border: "none", borderRadius: 12, fontWeight: "bold", width: "100%", marginTop: 12, cursor: "pointer" }}>✨ Save Homework</button></div>
+      <div style={{ background: "white", padding: 20, borderRadius: 18, marginTop: 15 }}>{list.map((x: any) => (<div key={x.id} style={{ padding: "12px 0", borderBottom: "1px solid #eee", display: "flex", justifyContent: "space-between" }}><div><b>Class {x.class} - {x.subject}</b><div style={{ color: "#555", marginTop: 4 }}>{x.task}</div><div style={{ fontSize: 12, color: "#999" }}>{x.date}</div></div><button onClick={() => del(x.id)} style={{ background: "#ffebee", border: "none", padding: "6px 10px", borderRadius: 8, cursor: "pointer", height: 30 }}>🗑️</button></div>))}{list.length === 0 && <p style={{ textAlign: "center", color: "#999" }}>No homework yet.</p>}</div>
+      <a href="/home" style={{ display: "block", textAlign: "center", marginTop: 20, fontWeight: "bold" }}>← Back to Home</a>
+    </div>
+  );
+}

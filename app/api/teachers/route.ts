@@ -1,0 +1,6 @@
+import { neon } from '@neondatabase/serverless';
+const sql = neon(process.env.DATABASE_URL!);
+export async function GET() { const r = await sql`SELECT * FROM teachers ORDER BY id DESC`; return Response.json(r); }
+export async function POST(req: Request) { const b = await req.json(); await sql`INSERT INTO teachers (name, subject, phone, email, cnic, qualification, experience, salary, joining_date, dob, gender, address, classes, status) VALUES (${b.name}, ${b.subject}, ${b.phone}, ${b.email}, ${b.cnic}, ${b.qualification}, ${b.experience}, ${b.salary}, ${b.joining_date}, ${b.dob}, ${b.gender}, ${b.address}, ${b.classes}, ${b.status})`; return Response.json({ ok: true }); }
+export async function PUT(req: Request) { const b = await req.json(); await sql`UPDATE teachers SET name=${b.name}, subject=${b.subject}, phone=${b.phone}, email=${b.email}, cnic=${b.cnic}, qualification=${b.qualification}, experience=${b.experience}, salary=${b.salary}, joining_date=${b.joining_date}, dob=${b.dob}, gender=${b.gender}, address=${b.address}, classes=${b.classes}, status=${b.status} WHERE id=${b.id}`; return Response.json({ ok: true }); }
+export async function DELETE(req: Request) { const id = new URL(req.url).searchParams.get("id"); await sql`DELETE FROM teachers WHERE id=${id}`; return Response.json({ ok: true }); }
